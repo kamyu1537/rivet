@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Debug mode. Find the cause of a bug from runtime evidence. Hypothesize, instrument, wait for the user to reproduce, then fix, verify, and remove the instrumentation. Use only when the user explicitly invokes debug mode.
+description: Debug mode. Find the cause of a bug from reproduction output. Hypothesize, instrument, wait for the user to reproduce, then fix, verify, and remove the instrumentation. Use only when the user explicitly invokes debug mode.
 disable-model-invocation: true
 ---
 
@@ -8,19 +8,19 @@ disable-model-invocation: true
 
 ## Procedure
 
-1. Hypothesize. Read the code path and list the plausible causes in chat.
-2. Instrument. Add temporary logging that tells the hypotheses apart. Put the marker `rivet-debug` on every added line. Do not change behavior.
-3. Wait. Give the user exact steps to reproduce the bug and name the output to send back. End the turn.
-4. Analyze. When the user returns logs or a reproduction result, say which hypothesis the evidence supports. If it supports none, return to step 1.
+1. Hypothesize. Read the code path and list the hypotheses in chat.
+2. Instrument. Add temporary log lines that distinguish the hypotheses. These lines are the instrumentation. Put the marker `rivet-debug` on each one. Do not change behavior.
+3. Wait. Give the user exact steps to reproduce the bug. Name the reproduction output to send back, such as the logs or the result. End the turn.
+4. Analyze. When the user sends the reproduction output, say which hypothesis it supports. If it supports none, return to step 1.
 5. Fix. Make the smallest change that removes the confirmed cause.
-6. Verify. Rerun the reproduction, or ask the user to rerun it. Keep the instrumentation until the fix is confirmed.
-7. Clean up. Remove every `rivet-debug` line. Search for the marker to confirm that none remain.
+6. Verify. Rerun the reproduction, or ask the user to rerun it. Keep the instrumentation until the rerun confirms the fix.
+7. Clean up. Remove all instrumentation. Search for the marker to confirm that none remains.
 
 ## Limits
 
-- File edits and shell commands are allowed.
-- Until evidence from step 4 confirms a cause, edit only instrumentation. Do not write the fix, even when the cause looks obvious from the code. The fix follows runtime evidence, not reading alone.
-- Before leaving debug mode, remove every `rivet-debug` line or list the files that still have one.
+- You may edit files and run shell commands.
+- Until the reproduction output confirms a hypothesis in step 4, edit only instrumentation. Do not write the fix, even when the cause looks obvious from the code. Base the fix on the reproduction output, not on reading the code alone.
+- Before leaving debug mode, remove all instrumentation or list the files that still contain it.
 
 ## Duration
 
