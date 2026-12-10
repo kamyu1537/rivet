@@ -6,16 +6,15 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readJson = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
 const pkg = readJson("package.json");
-assert.equal(existsSync(join(root, "plugin.json")), false, "A root plugin.json overrides the Codex manifest and disables its hooks");
+assert.equal(existsSync(join(root, "plugin.json")), false, "A root plugin.json overrides the Codex manifest");
 for (const file of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
   const manifest = readJson(file);
   assert.equal(manifest.name, pkg.name);
   assert.equal(manifest.version, pkg.version);
   assert.ok(manifest.description?.trim());
-  for (const field of ["skills", "hooks"]) {
-    if (!manifest[field]) continue;
-    const target = resolve(root, manifest[field]);
-    assert.ok(manifest[field].startsWith("./") && !relative(root, target).startsWith(".."));
+  if (manifest.skills) {
+    const target = resolve(root, manifest.skills);
+    assert.ok(manifest.skills.startsWith("./") && !relative(root, target).startsWith(".."));
     assert.ok(existsSync(target), `${file}: missing ${target}`);
   }
 }
@@ -26,13 +25,6 @@ for (const file of [".claude-plugin/marketplace.json", ".cursor-plugin/marketpla
   assert.equal(marketplace.plugins[0].name, pkg.name);
   const source = marketplace.plugins[0].source;
   assert.equal(typeof source === "string" ? source : source.path, "./");
-}
-for (const extension of pkg.omp.extensions) assert.ok(existsSync(join(root, extension)));
-for (const handlers of Object.values(readJson("hooks.json").rivet)) {
-  for (const { command } of handlers) {
-    const script = command.match(/^node \.\/(\S+) antigravity$/)?.[1];
-    assert.ok(script && existsSync(join(root, script)), `hooks.json: invalid Antigravity command ${command}`);
-  }
 }
 
 function checkFiles(directory) {
@@ -98,4 +90,4 @@ assert.deepEqual(
   "workstyle rules belong in prompts/workstyle.md, not in workstyle-* skills",
 );
 
-process.stdout.write("Manifests, skill metadata, extension paths, local links, and forbidden surfaces are valid.\n");
+process.stdout.write("Manifests, skill metadata, local links, and forbidden surfaces are valid.\n");

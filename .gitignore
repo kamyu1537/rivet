@@ -1,6 +1,3 @@
 node_modules/
 .serena/
 
-.cursor/skills/verify-rivet-tasks/model/tla2tools.jar
-.cursor/skills/verify-rivet-tasks/model/*.chart/
-

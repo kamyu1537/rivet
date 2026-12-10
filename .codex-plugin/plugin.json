@@ -5,7 +5,6 @@
   "author": { "name": "kamyu1537" },
   "repository": "https://github.com/kamyu1537/rivet",
   "skills": "./skills/",
-  "hooks": "./hooks/codex.json",
   "interface": {
     "displayName": "Rivet",
     "shortDescription": "개인 작업 규칙과 선택적 TASK 추적",
