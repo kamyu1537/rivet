@@ -13,23 +13,23 @@ Read the [working rules](../../prompts/workstyle.md) to the end and follow them 
 Read each of these files only when its situation comes up:
 
 - Before you write a commit message, read [commit messages](../../prompts/commits.md).
-- Before you add, remove, or run a Node.js package, read [package management](../../prompts/packages.md).
+- Before you run a Node.js package manager command or edit the install steps of CI, read [package management](../../prompts/packages.md).
 
 The working rules do not include the comment, layout, and access modifier rules. The audit skills check those.
 
 ## Next skill
 
-Every rivet skill is user-invoked. Recommend the skill that fits and tell the user what to type. Do not invoke another rivet skill yourself.
+Every rivet skill is user-invoked. Recommend the skill that fits, and give its name in the form that the current host uses to invoke a skill. Do not invoke another rivet skill yourself.
 
 | Situation | Recommend |
 | --- | --- |
-| The work has several steps to track | `/checklist` |
-| Changes may hold meta narration or needless comments | `/comment-audit` |
-| Changes may hold cramped or hard-to-read layout | `/layout-audit` |
-| Changes add or modify C# or TypeScript declarations | `/access-audit` |
-| Code changes are ready for all three audits | `/code-audit` |
+| The work has several steps to track | `checklist` |
+| Changes may hold meta narration or needless comments | `comment-audit` |
+| Changes may hold cramped or hard-to-read layout | `layout-audit` |
+| Changes add or modify C# or TypeScript declarations | `access-audit` |
+| Code changes are ready for all three audits | `code-audit` |
 
-A host that namespaces plugin skills uses `/rivet:<name>`.
+Examples of the form: `/checklist`, `/rivet:checklist` in Claude Code, and `$checklist` in Codex.
 
 ## Read failures
 

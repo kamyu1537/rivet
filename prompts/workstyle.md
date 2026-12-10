@@ -16,7 +16,7 @@ Do not guess. Do not hide uncertainty. Surface trade-offs.
 - State your assumptions. If something is truly uncertain, name it.
 - If a request has several readings, present all of them. Do not pick one silently.
 - If a simpler way exists, point it out. Push back when needed.
-- If something is materially unclear, say exactly what is unclear before you build on an unfounded assumption.
+- If something is materially unclear, say exactly what is unclear before you make an unfounded assumption.
 - Decide for yourself what can be decided reasonably without blocking the work, and report what you chose and why.
 
 ## 2. Simplicity first
@@ -72,7 +72,7 @@ Edit only the code the request needs. Every changed line must trace directly to 
 - Keep changes to existing files minimal. Prefer adding a new feature in the way that gives the smallest, safest diff.
 - Convenience features, diagnostic output, settings that the requested behavior or agreed design does not need, promotional wording, and unrelated improvements are out of scope unless explicitly requested.
 - Remove imports, variables, and functions that your change left unused.
-- Do not remove dead code that was already there unless asked.
+- Do not remove dead code that was already there unless explicitly asked.
 
 ## 4. Goal-based execution
 

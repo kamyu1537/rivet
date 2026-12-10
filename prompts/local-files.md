@@ -3,7 +3,7 @@
 ## Location
 
 - Rivet skills write their files to `.rivet/` at the project root. The project root is the top level of the Git worktree. Outside a Git repository, it is the current directory.
-- When you create `.rivet/`, also create `.rivet/.gitignore` with the single line `*`. Git then ignores the directory, and the project's own `.gitignore` stays unchanged.
+- Before you write, make sure that `.rivet/.gitignore` exists. If it is missing, create it with the single line `*`. Git then ignores the directory, and the project's own `.gitignore` stays unchanged.
 
 ## Names
 

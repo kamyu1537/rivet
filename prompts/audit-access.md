@@ -7,7 +7,7 @@ Write the access modifier even when it equals the language default.
 - C#: write one of `public`, `internal`, `protected`, `private`, `protected internal`, or `private protected` on every top-level and nested type (class, struct, record, interface, enum, delegate) and on every member (field, constant, property, indexer, method, constructor, event, operator). Write `internal class Foo`, not `class Foo`. Write `private int _count;`, not `int _count;`. Write `public` on interface members too.
 - TypeScript: write one of `public`, `protected`, or `private` on every class member (field, method, constructor, accessor, constructor parameter property).
 - The only exceptions are the places where the language allows no access modifier: C# explicit interface implementations (`void IFoo.Bar()`), static constructors, finalizers, enum members, local functions, and namespaces. The rule does not apply to a language with no keyword for private access, such as Rust.
-- Apply the rule to declarations you write or modify. Report missing modifiers in existing code, and fix them in bulk only when the user asks.
+- Apply the rule to declarations you write or modify. Only report missing modifiers in existing code. Fix them in bulk only when the user asks.
 - Before you finish, check the declarations you added or modified for a missing access modifier.
 
 ## Enforce with lint

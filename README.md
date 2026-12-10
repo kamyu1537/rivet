@@ -6,20 +6,27 @@ I built this agent plugin for my own use. Install it if it suits you. Send sugge
 
 ## Skills
 
-Every skill is user-invoked. Rivet adds nothing to a session until you type a skill name. A host that namespaces plugin skills uses `/rivet:<name>`.
+Every skill is user-invoked. Rivet adds nothing to a session until you invoke a skill. Use the form that your host uses to invoke a skill: `/checklist`, `/rivet:checklist` in Claude Code, or `$checklist` in Codex.
 
 | Skill | What it does |
 | --- | --- |
-| `/workstyle` | Loads the [working rules](prompts/workstyle.md) and recommends the skill to run next. |
-| `/checklist` | Keeps a checklist for the current work in `.rivet/checklist-<slug>.md`. |
-| `/comment-audit` | Audits changes against the [comment rules](prompts/audit-comments.md). |
-| `/layout-audit` | Audits changes against the [layout rules](prompts/audit-layout.md). |
-| `/access-audit` | Audits changes against the [access modifier rules](prompts/audit-access.md). |
-| `/code-audit` | Runs all three audits and merges the report. |
+| `workstyle` | Loads the [working rules](prompts/workstyle.md) and recommends the skill to run next. |
+| `checklist` | Keeps a checklist for the current work in `.rivet/checklist-<slug>.md`. |
+| `comment-audit` | Audits changes against the [comment rules](prompts/audit-comments.md). |
+| `layout-audit` | Audits changes against the [layout rules](prompts/audit-layout.md). |
+| `access-audit` | Audits changes against the [access modifier rules](prompts/audit-access.md). |
+| `code-audit` | Runs all three audits and merges the report. |
 
 An audit reads the current working-tree changes unless you name another scope. It reports in chat and writes `.rivet/audit-<slug>.md` only when you ask. Rivet creates files under `.rivet/` and does not overwrite one. The [local file rules](prompts/local-files.md) set the names.
 
 If a host has no skill command, ask the agent to read the skill file and follow it.
+
+## Ask an agent to install
+
+```text
+https://github.com/kamyu1537/rivet
+Install Rivet by following the installation instructions in the AGENTS.md of this repository.
+```
 
 ## Installation
 
