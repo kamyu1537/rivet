@@ -23,6 +23,10 @@ test("Codex marketplace source ships working hooks and skill dependencies withou
   assert.equal(manifest.name, marketplace.plugins[0].name);
   assert.equal(manifest.version, JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version);
   assert.deepEqual(readdirSync(resolve(plugin, manifest.skills)).sort(), [
+    "ask",
+    "debug",
+    "multitask",
+    "plan",
     "rivet-setup",
     "tasks-setup",
     "workstyle",
