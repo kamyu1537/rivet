@@ -1,19 +1,19 @@
 ---
-description: 코드 변경 후 프로젝트의 관련 검사를 실행하고 결과를 보고한다
+description: Run the project's relevant checks after a code change and report the results
 alwaysApply: false
 ---
 
-# 수정 후 검증
+# Verification after an edit
 
-## 실행
+## Run
 
-1. 프로젝트 지침과 실제 빌드, 린트, 테스트 명령을 확인한다. 저장소가 정한 도구와 패키지 관리 규칙을 따른다.
-2. 이번 변경에 맞는 검사를 실행한다. 문서 변경은 링크와 예제, 설정 변경은 해당 로더나 검증기로 확인한다.
-3. 실패 원인을 조사하고 이번 변경이 만든 문제를 수정한다. 관련 없는 문제까지 수정하지 않는다.
-4. 테스트 약화, 린트 억제, 근거 없는 재시도로 통과시키지 않는다.
+1. Check the project instructions and the real build, lint, and test commands. Follow the tools and package management rules that the repository sets.
+2. Run the checks that fit this change. Check a document change through its links and examples, and a settings change through its loader or validator.
+3. Investigate a failure and fix the problem that this change caused. Do not fix unrelated problems.
+4. Do not make a check pass by weakening a test, suppressing lint, or retrying without a reason.
 
-## 보고
+## Report
 
-- 실행한 검사와 결과, 실행하지 못한 검사를 구분한다.
-- 실패 파일이 diff 밖에 있다는 이유만으로 기존 실패라고 판단하지 않는다. 원인을 확인하지 못했으면 미확인으로 보고한다.
-- 검증하려고 다른 사람의 변경을 되돌리지 않는다.
+- Separate the checks you ran and their results from the checks you could not run.
+- Do not call a failure pre-existing only because the failing file is outside the diff. If you could not confirm the cause, report it as unconfirmed.
+- Do not revert another person's change to verify.

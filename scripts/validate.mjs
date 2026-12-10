@@ -6,18 +6,18 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readJson = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
 const pkg = readJson("package.json");
-assert.equal(existsSync(join(root, "plugin.json")), false, "A root plugin.json overrides the Codex manifest and disables its hooks");
+assert.equal(existsSync(join(root, "plugin.json")), false, "A root plugin.json overrides the Codex manifest");
+assert.equal(pkg.omp, undefined, "package.json: OMP session extensions are retired");
+for (const retired of ["hooks", "hooks.json", "setup", "prompts/session-start.md", "prompts/tasks.md", "scripts/task-state.mjs", "scripts/tasks.mjs"]) {
+  assert.equal(existsSync(join(root, retired)), false, `${retired}: retired hook, setup, or TASK path`);
+}
 for (const file of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".antigravity-plugin/plugin.json"]) {
   const manifest = readJson(file);
   assert.equal(manifest.name, pkg.name);
   assert.equal(manifest.version, pkg.version);
   assert.ok(manifest.description?.trim());
-  for (const field of ["skills", "hooks"]) {
-    if (!manifest[field]) continue;
-    const target = resolve(root, manifest[field]);
-    assert.ok(manifest[field].startsWith("./") && !relative(root, target).startsWith(".."));
-    assert.ok(existsSync(target), `${file}: missing ${target}`);
-  }
+  assert.equal(manifest.hooks, undefined, `${file}: hooks are retired`);
+  if (manifest.skills) assert.equal(resolve(root, manifest.skills), resolve(root, "skills"), `${file}: skills must point at ./skills/`);
 }
 for (const file of [".claude-plugin/marketplace.json", ".cursor-plugin/marketplace.json", ".agents/plugins/marketplace.json"]) {
   const marketplace = readJson(file);
@@ -27,17 +27,37 @@ for (const file of [".claude-plugin/marketplace.json", ".cursor-plugin/marketpla
   const source = marketplace.plugins[0].source;
   assert.equal(typeof source === "string" ? source : source.path, "./");
 }
-for (const extension of pkg.omp.extensions) assert.ok(existsSync(join(root, extension)));
-for (const handlers of Object.values(readJson("hooks.json").rivet)) {
-  for (const { command } of handlers) {
-    const script = command.match(/^node \.\/(\S+) antigravity$/)?.[1];
-    assert.ok(script && existsSync(join(root, script)), `hooks.json: invalid Antigravity command ${command}`);
-  }
+
+const promptsBySkill = {
+  "access-audit": ["audit-access.md", "audit.md"],
+  ask: [],
+  checklist: ["local-files.md"],
+  "code-audit": ["audit-access.md", "audit-comments.md", "audit-layout.md", "audit.md"],
+  "comment-audit": ["audit-comments.md", "audit.md"],
+  debug: [],
+  "layout-audit": ["audit-layout.md", "audit.md"],
+  multitask: [],
+  plan: [],
+  workstyle: ["commits.md", "packages.md", "workstyle.md"],
+};
+const skillNames = readdirSync(join(root, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+assert.deepEqual(skillNames, Object.keys(promptsBySkill).sort(), "skills/: the skill set is fixed, and workstyle rules are not split into workstyle-* skills");
+for (const [name, prompts] of Object.entries(promptsBySkill)) {
+  const content = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
+  const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+  assert.match(frontmatter, /^disable-model-invocation: true$/m, `skills/${name}: must be user-invoked`);
+  assert.ok(/^description: [^>|\s].*$/m.test(frontmatter) && !/^[ \t]/m.test(frontmatter), `skills/${name}: needs a one-line description`);
+  const policy = readFileSync(join(root, "skills", name, "agents/openai.yaml"), "utf8");
+  assert.match(policy, /^policy:\r?\n  allow_implicit_invocation: false$/m, `skills/${name}: agents/openai.yaml must set allow_implicit_invocation to false`);
+  const linked = [...new Set([...content.matchAll(/\]\(\.\.\/\.\.\/prompts\/([^)#]+)/g)].map((match) => match[1]))].sort();
+  assert.deepEqual(linked, prompts, `skills/${name}: shared prompt links`);
 }
+
+const ignored = new Set([".git", "node_modules", ".serena", ".rivet"]);
 
 function checkFiles(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if ([".git", "node_modules"].includes(entry.name)) continue;
+    if (ignored.has(entry.name)) continue;
     const file = join(directory, entry.name);
     if (entry.isDirectory()) {
       checkFiles(file);
@@ -45,6 +65,7 @@ function checkFiles(directory) {
     }
     if (!/\.(md|mdc)$/.test(file)) continue;
     const content = readFileSync(file, "utf8");
+    assert.doesNotMatch(content, /\p{Script=Hangul}/u, `${file}: Markdown must be English`);
     if (entry.name === "SKILL.md") {
       const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
       assert.ok(frontmatter, `${file}: missing frontmatter`);
@@ -72,7 +93,7 @@ const forbidden = [
 
 function checkForbidden(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if ([".git", "node_modules"].includes(entry.name)) continue;
+    if (ignored.has(entry.name)) continue;
     const file = join(directory, entry.name);
     if (entry.isDirectory()) {
       checkForbidden(file);
@@ -91,11 +112,4 @@ function checkForbidden(directory) {
 }
 checkForbidden(root);
 
-const skillNames = readdirSync(join(root, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-assert.deepEqual(
-  skillNames.filter((name) => name.startsWith("workstyle-")),
-  [],
-  "workstyle rules belong in prompts/workstyle.md, not in workstyle-* skills",
-);
-
-process.stdout.write("Manifests, skill metadata, extension paths, local links, and forbidden surfaces are valid.\n");
+process.stdout.write("Manifests, user-invoked skills, shared prompt links, local links, English Markdown, and retired surfaces are valid.\n");

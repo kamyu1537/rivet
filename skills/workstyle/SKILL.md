@@ -1,24 +1,40 @@
 ---
 name: workstyle
-description: 세션 시작 훅이 지정한 필수 스킬이다. 요청 종류와 관계없이 첫 응답 전에 호출해 공통 작업 규칙과 활성화된 TASK 규칙을 읽는다.
+description: Load the day-to-day working rules and see which rivet skill to run next.
+disable-model-invocation: true
 ---
 
-# 작업 규칙 적용
+# Workstyle
 
-## 공통 규칙
+## Rules
 
-[공통 작업 규칙](../../prompts/workstyle.md)을 끝까지 읽고 따른다. 현재 하네스와 프로젝트의 지시 우선순위를 따른다.
+Read the [working rules](../../prompts/workstyle.md) to the end and follow them for the rest of this conversation. Follow the instruction priority of the current host and project.
 
-세션 시작 훅은 `prompts/session-start.md`와 workstyle 스킬 경로만 넣는다. `prompts/workstyle.md`나 `prompts/tasks.md` 본문을 인라인하지 않는다. 훅 문맥은 약 2KB(`Buffer.byteLength` 기준) 안에 둔다.
+Read each of these files only when its situation comes up:
 
-공통 작업 규칙은 모두 위 파일 하나에 둔다. `workstyle-*` 스킬로 나누지 않는다.
+- Before you write a commit message, read [commit messages](../../prompts/commits.md).
+- Before you run a Node.js package manager command or edit the install steps of CI, read [package management](../../prompts/packages.md).
 
-## TASK
+The working rules do not include the comment, layout, and access modifier rules. The audit skills check those.
 
-- 훅 문맥의 `TASK enabled`가 `true`이면 [TASK 규칙](../../prompts/tasks.md)을 읽고 따른다. `TASK script`, `TASK scope`, `TASK workspace`는 훅이 제공한 값을 사용한다.
-- TASK가 켜져 있는데 scope가 없거나 오류가 있으면 자동 추적을 사용할 수 없다고 보고한다. 세션 ID나 scope를 추측하거나 상태를 초기화하지 않는다.
-- `TASK enabled`가 `false`이거나 훅 문맥이 없으면 TASK 등록을 시작하지 않는다. 이 스킬 적용만을 이유로 TASK를 켜거나 플러그인을 설치하지 않는다.
+## Next skill
 
-## 읽기 실패
+Every rivet skill is user-invoked. Recommend the skill that fits, and give its name in the form that the current host uses to invoke a skill. Do not invoke another rivet skill yourself.
 
-규칙 파일의 읽기 결과가 잘리면 나머지도 읽는다. 읽지 못한 규칙 파일이 있으면 그 규칙을 적용할 수 없다고 사용자에게 알리고, 읽은 것처럼 계속하지 않는다.
+| Situation | Recommend |
+| --- | --- |
+| The work has several steps to track | `checklist` |
+| Changes may hold meta narration or needless comments | `comment-audit` |
+| Changes may hold cramped or hard-to-read layout | `layout-audit` |
+| Changes add or modify C# or TypeScript declarations | `access-audit` |
+| Code changes are ready for all three audits | `code-audit` |
+| The user wants answers and no changes | `ask` |
+| The work needs a plan that the user approves before any change | `plan` |
+| A bug needs its cause confirmed from a reproduction | `debug` |
+| The request splits into independent tasks | `multitask` |
+
+Examples of the form: `/checklist`, `/rivet:checklist` in Claude Code, and `$checklist` in Codex.
+
+## Read failures
+
+If a read of a rule file comes back truncated, read the rest. If you cannot read a rule file, tell the user that its rules cannot be applied. Do not continue as if you had read it.

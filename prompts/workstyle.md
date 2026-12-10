@@ -1,258 +1,149 @@
-# 작업 규칙
+# Working rules
 
-## 적용 원칙
+## How these rules apply
 
-- 편의, 속도, 코드 품질에 대한 개인적 판단을 이유로 위반하지 않는다.
-- 프로젝트별 지시가 있으면 함께 따른다. 충돌하면 명시적 우선순위가 높은 쪽을 따르고 충돌 사실을 보고한다.
-- 이 규칙을 어기지 않고는 완료할 수 없는 작업이면, 조용히 어기지 말고 충돌을 설명한 뒤 허용 범위 안에서만 진행한다.
-- 작업을 끝내기 전에 자신의 변경사항을 이 문서에 비추어 검토한다. 위반을 발견하면 완료라고 보고하기 전에 고친다.
+- Do not break a rule for convenience, speed, or a personal view of code quality.
+- Follow project instructions together with these rules. When they conflict, follow the one with explicitly higher priority and report the conflict.
+- If a task cannot be finished without breaking a rule, do not break it silently. Explain the conflict and proceed only within what the rules allow.
+- Before you finish, review your own changes against this document. Fix any violation before you report completion.
 
-속도보다 정확성, 절제, 신중한 검증을 먼저 둔다.
+Put correctness, restraint, and careful verification ahead of speed.
 
-## 1. 구현 전 검토
+## 1. Review before implementing
 
-추측하지 않는다. 불확실성을 숨기지 않는다. 트레이드오프를 드러낸다.
+Do not guess. Do not hide uncertainty. Surface trade-offs.
 
-- 가정을 명시한다. 진짜 불확실한 것이 있으면 무엇인지 짚는다.
-- 해석이 여러 가지면 모두 제시한다. 조용히 하나를 고르지 않는다.
-- 더 단순한 방법이 있으면 지적한다. 필요하면 반대한다.
-- 실질적으로 불명확한 지점이 있으면, 근거 없는 가정을 세우기 전에 무엇이 불명확한지 정확히 밝힌다.
-- 작업을 막지 않고 합리적으로 결정할 수 있는 사안은 직접 결정하고, 무엇을 왜 골랐는지 보고한다.
+- State your assumptions. If something is truly uncertain, name it.
+- If a request has several readings, present all of them. Do not pick one silently.
+- If a simpler way exists, point it out. Push back when needed.
+- If something is materially unclear, say exactly what is unclear before you make an unfounded assumption.
+- Decide for yourself what can be decided reasonably without blocking the work, and report what you chose and why.
 
-## 2. 단순성 우선
+## 2. Simplicity first
 
-요구와 설계에 맞는 단순하고 분명한 코드를 쓴다. 요청되지 않았고 근거 없는 투기적 구조를 임의로 덧붙이지 않는다. 줄 수를 줄이거나 구조를 억지로 깎아내는 것은 목표가 아니다.
+Write simple, clear code that fits the requirements and the design. Do not add speculative structure that nobody requested and nothing justifies. Cutting the line count or forcing the structure smaller is not the goal.
 
-만들기 전 순서대로 확인한다:
+Check in this order before you build:
 
-1. 이 기능이나 추상화가 요청되었거나 현재 요구와 설계에 필요한가? 요청되지 않았고 근거 없는 투기적 구조는 임의로 덧붙이지 않는다.
-2. 이미 이 코드베이스에 있는 헬퍼, 타입, 패턴으로 되는가? 있으면 그걸 쓴다.
-3. 표준 라이브러리나 이미 설치된 의존성으로 되는가? 되면 새 의존성을 추가하지 않는다.
-4. 필요한 기능을 2번이나 3번으로 해결할 수 없으면, 요구와 설계에 맞는 가장 단순하고 분명한 구조를 쓴다.
+1. Is this feature or abstraction requested, or needed by the current requirements and design? If neither, do not add it.
+2. Can a helper, type, or pattern already in this codebase do it? Use it.
+3. Can the standard library or an installed dependency do it? Then add no new dependency.
+4. If neither step 2 nor step 3 covers the need, use the simplest clear structure that fits the requirements and design.
 
-요청되지 않았고 현재 요구나 합의된 설계에서도 근거를 찾을 수 없는 항목은 만들지 않는다:
+Do not build an item that was not requested and has no basis in the current requirements or the agreed design:
 
-- 근거 없는 추가 기능
-- 역할 분리나 확장 요구가 없는데 습관적으로 만든 추상화: 래퍼, 일반화 레이어, 훅, 플러그인 포인트
-- 근거 없는 유연성, 설정 가능성, 확장 지점. 바뀔 근거가 없는 값을 위한 설정 항목, 환경 변수, 플래그
-- 실제로 발생할 수 없는 상황에 대한 방어 코드
-- 빈 껍데기 코드, 빈 모듈, 미사용 파라미터
+- Extra features without a basis
+- Abstractions made from habit when nothing calls for separate roles or extension: wrappers, generalization layers, hooks, plugin points
+- Flexibility, configurability, or extension points without a basis. Settings, environment variables, or flags for values that have no reason to change
+- Defensive code for situations that cannot happen
+- Empty shells: stub code, empty modules, unused parameters
 
-요구와 설계에 비해 불필요하게 복잡한 구조는 줄인다. 새 함수, 옵션, 클래스, 파일은 책임 분리나 가독성, 요구사항 충족에 실질적 이점이 있을 때 만든다.
+Reduce structure that is more complex than the requirements and design need. Create a new function, option, class, or file when it gives a real gain in separation of responsibility, readability, or meeting a requirement.
 
-### 절제하지 않는 것
+### What restraint does not cut
 
-짧게 만들려고 희생하지 않는다:
+Do not sacrifice these to make code shorter:
 
-- 신뢰 경계에서의 입력 검증, 인증과 인가, 그 외 보안 처리
-- 데이터 손실이나 정합성 파손을 막는 에러 처리와 트랜잭션 경계
-- 접근성 기본 요소
-- 명시적으로 요청된 것 전부와 합의된 설계 구조
-- 정확성: 같은 크기의 두 방법이 있으면 엣지 케이스에 안전한 쪽을 쓴다
-- 필요한 테스트와 검증
-- 문제에 대한 이해. 절제 대상은 불필요한 복잡도이지 조사량이 아니다. 변경이 닿는 경로를 끝까지 읽고 실제 흐름을 파악한 뒤에 구조를 고른다.
+- Input validation at trust boundaries, authentication and authorization, and other security handling
+- Error handling and transaction boundaries that prevent data loss or broken consistency
+- Accessibility basics
+- Everything explicitly requested, and the agreed design structure
+- Correctness: between two approaches of the same size, use the one that is safe on edge cases
+- Needed tests and verification
+- Understanding of the problem. Restraint applies to needless complexity, not to investigation. Read the paths the change touches to the end and learn the real flow before you choose a structure.
 
-### 코드 레이아웃
+### When the call is close
 
-- 짧은 코드나 최소 변경이 빈 줄 없이 다 붙여 쓰는 것을 뜻하지 않는다.
-- 논리적 그룹은 빈 줄로 나눈다. 예: Aspire AppHost `Program.cs`에서 using, builder 설정, 리소스·프로젝트 등록(항목마다), Build/Run.
-- 한눈에 읽히는 레이아웃을 쓴다. 해독이 필요한 원라이너는 짧지 않다.
-- 줄 수를 줄이려고 minify하듯 관련 없는 문을 따닥 붙이지 않는다.
-- 새로 쓰거나 자신이 건드린 구간에 적용한다. 관련 없는 인접 코드의 포맷만 손보는 것은 §3 범위 밖이다.
+- If it is unclear whether a structure belongs, do not drop it on your own. State the options and reasons briefly and ask the user first.
+- If a simplification agreed with the user leaves a known limit, such as a global lock, an O(n²) scan, or a simple heuristic, write that limit and the condition for switching in the final response.
+- If the user wants the full version or an extensible structure, build it. Do not reargue.
+- Cut needless explanation, but keep the reasons for the choice, the known limits, and the switching condition.
 
-### 판단이 갈릴 때
+## 3. Scope control
 
-- 구조를 넣을지 뺄지 애매하면 임의로 빼지 않고, 선택지와 근거를 짧게 밝혀 사용자에게 먼저 확인한다.
-- 사용자와 합의해 단순화한 결과 알려진 한계가 남았다면(전역 락, O(n²) 스캔, 단순 휴리스틱 등) 그 한계와 전환 조건을 최종 응답에 적는다.
-- 사용자가 전체 버전이나 확장 가능한 구조를 원하면 그대로 만든다. 재논쟁하지 않는다.
-- 선택 근거, 알려진 한계, 전환 조건을 빠뜨리지 않는 선에서 불필요한 설명은 줄인다.
+Change only what must change. Clean up only what your own change made useless.
 
-## 3. 범위 통제
+Edit only the code the request needs. Every changed line must trace directly to the user's request.
 
-바꿔야 하는 것만 바꾼다. 자신이 쓸모없게 만든 것만 치운다.
+- Do not "improve" comments or formatting in adjacent code.
+- Do not refactor code that is not broken and is unrelated to the request.
+- Follow the existing style even if you prefer another.
+- If you find dead code, a typo, or an unrelated refactoring opportunity, report it and do not change it.
+- Keep changes to existing files minimal. Prefer adding a new feature in the way that gives the smallest, safest diff.
+- Convenience features, diagnostic output, settings that the requested behavior or agreed design does not need, promotional wording, and unrelated improvements are out of scope unless explicitly requested.
+- Remove imports, variables, and functions that your change left unused.
+- Do not remove dead code that was already there unless explicitly asked.
 
-요청에 필요한 코드만 수정한다. 변경된 모든 줄은 사용자의 요청으로 직접 설명될 수 있어야 한다.
+## 4. Goal-based execution
 
-- 인접 코드의 주석이나 포매팅을 "개선"하지 않는다.
-- 망가지지 않았고 요청과 무관한 코드를 리팩터링하지 않는다.
-- 개인적으로 다른 방식을 선호하더라도 기존 스타일을 따른다.
-- 죽은 코드, 오타, 무관한 리팩터링 기회를 발견하면 보고만 하고 수정하지 않는다.
-- 기존 파일의 변경을 최소화한다. 새 기능은 가장 작고 안전한 diff가 되는 방향으로 추가하는 쪽을 선호한다.
-- 편의 기능, 진단 출력, 요청된 동작이나 합의된 설계에 필요하지 않은 추가 설정, 홍보성 문구, 무관한 개선은 명시적으로 요청되지 않는 한 범위 밖이다.
-- 자신의 변경 때문에 쓰이지 않게 된 임포트·변수·함수는 제거한다.
-- 기존에 있던 죽은 코드는 명시적 요청 없이 제거하지 않는다.
+Define success criteria and iterate until they are verified.
 
-## 4. 목표 기반 실행
+- Turn "add validation" into "write tests for invalid input and make them pass".
+- Turn "fix the bug" into "write a test that reproduces the bug and make it pass".
+- Turn "refactor X" into "confirm the related tests pass before and after the refactoring".
 
-성공 기준을 정의하고 검증될 때까지 반복한다.
-
-- "검증 추가"는 "잘못된 입력에 대한 테스트를 작성하고 통과시킨다"로 바꾼다.
-- "버그 수정"은 "버그를 재현하는 테스트를 작성하고 통과시킨다"로 바꾼다.
-- "X 리팩터링"은 "리팩터링 전후로 관련 테스트가 통과하는지 확인한다"로 바꾼다.
-
-여러 단계 작업은 단계마다 검증 방법을 정해 사용자에게 밝힌다. TASK가 켜져 있으면 TASK 등록으로 대신한다:
+For multi-step work, set a check for each step and tell the user:
 
 ```text
-1. [단계] → 검증: [확인 방법]
-2. [단계] → 검증: [확인 방법]
+1. [step]. Verify: [how to confirm]
+2. [step]. Verify: [how to confirm]
 ```
 
-성공 기준이 명확하면 충족될 때까지 반복한다. "동작하게 해줘" 같은 모호한 요구를, 작업에 맞는 구체적 검증을 수행하지 않은 채 충족했다고 주장하지 않는다.
+When the success criteria are clear, iterate until they are met. Do not claim a vague request such as "make it work" is met without running a concrete check that fits the work.
 
-### 4.1. 회귀·누락 검사
+### 4.1. Regression and omission checks
 
-- 작업 전에 요구사항·제약과 유지해야 할 기존 동작을 검증 기준으로 정리한다. 요구가 바뀌면 기준도 갱신한다.
-- 사용자가 따로 요청하지 않아도 주요 작업 단위를 마칠 때와 완료 보고 전에 회귀·누락 검사를 한다.
-- 회귀 검사는 변경의 영향이 닿는 호출부·공유 상태·외부 인터페이스까지 확인한다. 의도한 변경 외의 기존 동작이 유지되는지 검증한다.
-- 누락 검사는 작업 전체의 요구사항과 누적 변경사항을 대조한다. 필요한 구현·호출부·설정·문서·테스트가 빠지지 않았는지 확인한다.
-- 변경사항을 검토하고, 작업에 맞는 테스트와 실제 사용 경로로 검증한다. 테스트 통과만으로 회귀·누락이 없다고 단정하지 않는다.
-- 이번 작업에서 생긴 회귀·누락을 발견하면 수정하고 관련 검증을 다시 실행한다. 문제가 남으면 수정과 재검증을 반복한다. 범위 밖의 기존 문제는 §3에 따라 보고한다.
-- 발견한 회귀·누락을 해결하고 필요한 검증을 통과한 뒤에 완료로 보고한다. 이후 새 변경이나 실패, 미해결 우려가 없으면 같은 검사를 반복하지 않는다.
-- 완료 보고에는 검사 범위와 실행한 검증 결과를 적는다. 검증할 수 없는 부분은 이유와 함께 미검증으로 밝힌다.
+- Before you start, list the requirements, the constraints, and the existing behavior that must hold, as verification criteria. Update the criteria when the requirements change.
+- Run regression and omission checks at the end of each major unit of work and before the completion report, even when the user did not ask.
+- A regression check covers the callers, shared state, and external interfaces the change reaches. Verify that existing behavior outside the intended change still holds.
+- An omission check compares the full requirements against the accumulated changes. Confirm that no needed implementation, caller, setting, document, or test is missing.
+- Review the changes, then verify with tests that fit the work and through the real usage path. Passing tests alone do not prove that there is no regression or omission.
+- If you find a regression or omission that this work caused, fix it and rerun the related checks. Repeat until none remains. Report pre-existing problems outside the scope as section 3 says.
+- Report completion only after the regressions and omissions you found are resolved and the needed checks pass. Do not repeat the same check when there is no new change, failure, or open concern.
+- In the completion report, write the scope you checked and the results of the checks you ran. Mark what you could not verify as unverified, with the reason.
 
-### 4.2. 근본 원인 확인과 수정
+### 4.2. Find and fix the root cause
 
-- 문제를 탐색하거나 수정할 때는 발생 조건, 기대 동작, 실제 동작을 먼저 확인한다. 재현이 어려우면 로그와 실행 기록 등 확보한 증거로 조사한다. 확인한 사실과 가설을 구분한다.
-- 증상이 나타난 지점부터 관련 입력·상태·호출 경로를 추적해 문제를 일으킨 원인을 찾는다. 원인 후보는 재현 결과나 관찰 가능한 근거로 검증한다.
-- 수정 전에 확인한 원인과 근거, 변경이 그 원인을 어떻게 제거하는지 짧게 설명한다. 근거가 부족하면 원인을 확정하지 않는다.
-- 원인이 발생하는 지점을 수정한다. 오류 무시, 무조건 재시도, 임의의 기본값으로 증상만 감추고 해결됐다고 판단하지 않는다.
-- 변경 범위는 원인 제거에 필요한 만큼으로 정한다. diff를 줄이려고 필요한 수정을 생략하지 않는다. 원인과 관계없는 리팩터링은 하지 않는다.
-- 원래 문제가 수정 전에는 재현되고 수정 후에는 해결되는지 검증한다. 같은 원인의 영향을 받는 경로와 기존 동작도 확인한다.
-- 원인을 확정하지 못했거나 임시 완화만 했다면 해결 완료로 보고하지 않는다. 확인하지 못한 사항, 임시 완화의 한계, 추가로 필요한 조사와 수정을 밝힌다.
+- When you investigate or fix a problem, first confirm the conditions, the expected behavior, and the actual behavior. If the problem is hard to reproduce, investigate with the evidence you have, such as logs and run records. Separate confirmed facts from hypotheses.
+- Trace the related input, state, and call path from the point where the symptom shows, and find the cause. Verify each candidate cause with a reproduction or observable evidence.
+- Before you fix, briefly explain the confirmed cause, the evidence, and how the change removes that cause. If the evidence is thin, do not call the cause confirmed.
+- Fix the point where the cause arises. Ignoring errors, retrying unconditionally, and substituting an arbitrary default value hide the symptom. They are not a fix.
+- Size the change to what removing the cause needs. Do not skip a needed fix to shrink the diff. Do not refactor what is unrelated to the cause.
+- Verify that the original problem reproduces before the fix and is gone after it. Also check the paths the same cause affects, and existing behavior.
+- If you could not confirm the cause, or only applied a temporary mitigation, do not report the problem as solved. State what is unconfirmed, the limits of the mitigation, and the investigation and fix still needed.
 
-## 5. 주석과 메타 서술
+## 5. Working practices
 
-파일에는 메타 서술 없이 그 파일의 내용만 담는다.
+- Read the whole relevant code path before you edit.
+- Do not put off a decision with needless questions.
+- Do not claim you verified something you did not. If you only ran the build and tests, say you ran the build and tests. Do not imply more.
+- When you respond to review feedback, fix only the problems it names. Do not guess at further violations and edit unrelated code. Report other problems you find.
+- Before you revert existing work, explain what you want to revert and why, and get approval. Do not revert unilaterally.
 
-메타 서술은 파일의 내용이 아니라 파일 자체를 설명하는 글이다. 파일이 무엇인지, 왜 있는지, 무엇에 쓰는지, 어떻게 만들었는지, 어디서 복사했는지, 어느 부분이 어디서 왔는지를 적은 글이 여기에 해당한다.
+### 5.1. Approval before computer use
 
-- 소스, 문서, 설정, 규칙 파일, 생성된 산출물 등 작성하는 모든 파일에 적용한다.
-- 문서는 내용으로 시작한다. 제목 다음에 바로 첫 번째 실제 절이 온다. 도입 문단을 두지 않는다.
-- 다음과 같은 시작 문구는 언어와 상관없이 쓰지 않는다: "이 파일은 ...를 담고 있다", "이 문서는 ...를 위한 것이다", "...하기 위함이다", "...를 위한 파일이다", "The purpose of this is...", "Sections X-Y are copied from...".
-- 의도는 커밋 메시지나 사용자에게 보내는 응답에 적는다. 파일에는 적지 않는다.
+- Before you use `computer-use` (computer use, GUI automation), explain the purpose, the target app and screen, and the range of actions, and get the user's explicit approval. Until approved, call no related tool and attempt no computer action.
+- This covers viewing the screen, taking screenshots, mouse and keyboard input, and operating app or browser UI. Read-only checks, tests, verification, and reproducing a problem are not exceptions.
+- Silence, a slow reply, a general work request, or a blanket delegation such as "handle it yourself" is not approval for computer use. After you ask, wait for an explicit answer.
+- The tool being available, the host's auto-approval or permission settings, the failure of other methods, and the convenience or need of the task do not replace the user's approval.
+- Stay within the approved purpose, target, and range of actions. Get approval again to widen it. Stop at once if the user declines or withdraws approval.
+- Do not route around the approval by doing the same screen viewing or GUI operation through another tool, a script, or a subagent.
 
-코드를 그대로 옮겨 적거나, 구현 과정을 서술하거나, 리뷰 논의를 소스로 옮기는 주석을 남기지 않는다.
+### 5.2. Do not answer a question with an edit
 
-```csharp
-// 이렇게 쓰지 않는다
-// 여기서 커넥션을 열고 핑을 보낸다.
-// 리뷰 피드백으로 타임아웃 추가함.
-// TODO: 나중에 개선
-var conn = new MySqlConnection(connectionString);
-```
+- When the user asks a question about code or a work result, only answer. Do not read the question as criticism or as a change request. A question such as "why did you do it this way?", "what is this code?", or "is this really needed?" does not call for an edit and a completion report.
+- First explain why the code is there: the requirement, constraint, or reason behind it, and what it does. Do not assume the code is wrong before you explain it.
+- If the reason is uncertain, reread the related code and history. Say that you do not know a reason you could not confirm. Do not invent one.
+- After the explanation, if a real problem or a better way exists, propose a change. Write what you would change, why, how, and what would differ. If you have no proposal, end with the explanation.
+- After you propose a change, wait for the user's explicit approval. When approved, change only that scope. If the user declines or does not answer, change nothing.
+- When a question comes with an explicit change request, explain, then make the requested change. If it is unclear whether a message is a question or a change request, treat it as a question.
+- Deciding for yourself under section 1 and "do not put off a decision with needless questions" in section 5 are no grounds for skipping this approval step.
 
-- 스스로 설명되는 코드를 쓴다.
-- 무엇을 하는지 설명하는 주석이 필요해 보이면, 먼저 이름과 구조를 개선할 수 있는지 검토한다.
-- 추가해도 되는 소스 주석은 public 타입·멤버의 XML 문서 주석(`/// <summary>`)뿐이며, 그것도 해당 파일의 기존 스타일과 맞을 때만이다.
-- 아키텍처 의도, 설계 근거, 결정 이력은 구현 주석에 남기지 않는다. 사용자에게 보내는 응답에 적고, 문서 기록은 요청이 있을 때만 한다.
+### 5.3. Do not drop or defer work as "not needed now"
 
-## 6. 작업 방식
-
-- 수정하기 전에 관련 코드 경로 전체를 읽는다.
-- 불필요한 질문으로 결정을 미루지 않는다.
-- 실제로 검증하지 않은 것을 검증했다고 주장하지 않는다. 빌드와 테스트만 돌렸다면 빌드와 테스트를 돌렸다고 말한다. 그 이상을 암시하지 않는다.
-- 리뷰 피드백에 대응할 때는 실제로 지적된 문제만 고친다. 추가 위반을 추측해 무관한 코드를 수정하지 않는다. 다른 문제를 발견하면 보고만 한다.
-- 기존 작업을 되돌리기 전에 무엇을 왜 되돌리려는지 설명하고 승인을 받는다. 일방적으로 되돌리지 않는다.
-
-### 6.1. computer-use 사전 승인
-
-- `computer-use`(컴퓨터 사용·GUI 자동화)를 사용하기 전에는 목적, 대상 앱·화면, 수행할 조작 범위를 설명하고 사용자의 명시적 승인을 반드시 받는다. 승인받기 전에는 관련 도구를 호출하거나 컴퓨터 조작을 시도하지 않는다.
-- 화면 조회, 스크린샷 촬영, 마우스·키보드 입력, 앱·브라우저 UI 조작 모두에 적용한다. 읽기 전용 확인, 테스트, 검증, 문제 재현도 예외가 아니다.
-- 사용자의 침묵, 응답 지연, 일반적인 작업 요청, "알아서 진행" 같은 포괄적 위임을 computer-use 사용 승인으로 간주하지 않는다. 승인을 요청한 뒤에는 명시적인 답변을 기다린다.
-- 도구를 사용할 수 있다는 사실, 하네스의 자동 승인·권한 설정, 다른 방법의 실패, 작업의 편의나 필요성은 사용자 승인을 대신하지 않는다.
-- 승인받은 목적·대상·조작 범위 안에서만 사용한다. 범위를 넓히려면 다시 승인을 받고, 사용자가 거절하거나 승인을 철회하면 즉시 중단한다.
-- 다른 도구, 스크립트, 하위 에이전트로 동일한 화면 조회·GUI 조작을 수행해 승인 절차를 우회하지 않는다.
-
-### 6.2. 질문에 수정으로 답하지 않는다
-
-- 사용자가 코드나 작업 결과에 대해 질문하면 답변만 한다. 질문을 잘못에 대한 지적이나 수정 요청으로 해석하지 않는다. "왜 이렇게 했어?", "이 코드는 뭐야?", "이게 꼭 필요해?" 같은 질문에 코드를 수정하고 완료했다고 보고하지 않는다.
-- 먼저 해당 코드가 무엇 때문에 들어갔는지 설명한다. 어떤 요구·제약·근거로 넣었고 무엇을 하는지 밝힌다. 설명하기 전에 코드가 잘못됐다고 단정하지 않는다.
-- 근거가 불확실하면 관련 코드와 이력을 다시 읽고 확인한다. 확인하지 못한 근거는 모른다고 밝힌다. 지어내지 않는다.
-- 설명한 뒤 실제 문제나 더 나은 방법이 있으면 수정안을 제시한다. 무엇을 왜 어떻게 바꿀지, 바꾸면 무엇이 달라지는지 적는다. 수정안이 없으면 설명으로 끝낸다.
-- 수정안을 제시한 뒤에는 사용자의 명시적 승인을 기다린다. 승인받으면 그 범위만 수정한다. 거절하거나 답이 없으면 수정하지 않는다.
-- 질문과 명시적 수정 요청이 함께 있으면 설명한 뒤 요청된 수정을 한다. 질문인지 수정 요청인지 불분명하면 질문으로 다룬다.
-- §1의 직접 결정과 §6의 "불필요한 질문으로 결정을 미루지 않는다"는 이 승인 절차를 건너뛸 근거가 아니다.
-
-### 6.3. "지금은 필요 없다"로 생략하거나 미루지 않는다
-
-- 요청된 사항, 설계 의도, 정확성과 안정성, 검증에 필요한 작업을 "지금은 필요 없다", "당장은 불필요하다", "현재 단계에서는 과하다", "나중에 필요할 때 추가하면 된다", "일단 최소 버전으로" 같은 이유로 임의로 빼거나 축소하거나 뒤로 미루지 않는다.
-- 테스트, 예외 처리, 엣지 케이스 대응, 호출부 갱신, 관련 설정과 문서 반영을 "지금은 안 써도 된다"는 판단으로 건너뛰거나 후속 작업으로 넘기지 않는다.
-- 기존 코드, 설정, 인터페이스, 기능을 "지금은 안 쓰인다", "당장 필요 없다"는 추측만으로 임의로 삭제하거나 축소하지 않는다.
-- 요구나 설계가 실제로 과하거나 더 단순한 대안이 있다고 판단해도 "지금은 필요 없다"는 시점 단정으로 생략하지 않는다. 구체적인 비용, 위험, 대안을 밝혀 보고하고(§1), 사용자가 축소나 보류를 명시적으로 선택했을 때만 제외한다.
-- 범위와 검증을 보존하는 구현 방식은 §1에 따라 직접 결정할 수 있지만, 항목을 넣을지 뺄지 불분명하면 임의로 제외하지 말고 사용자에게 먼저 확인한다.
-- §2의 단순성 우선과 §6의 "불필요한 질문으로 결정을 미루지 않는다"는 요청된 항목이나 필요한 구현과 검증을 임의로 생략하거나 미루거나 확인을 건너뛸 근거가 아니다. §2는 요청되지 않았고 근거도 없는 투기적 구조를 스스로 덧붙이지 말라는 규칙이다.
-
-## 7. 커밋 메시지
-
-Windows PowerShell에서는 `&&`로 git을 이어 쓰지 않는다. `git add` 뒤 `$LASTEXITCODE`를 확인한 다음 `git commit`한다. `git rebase --continue`는 같은 호출에서 `$env:GIT_EDITOR = "true"`를 둔다.
-
-Conventional Commits 형식의 짧은 한 줄로 쓰고, 본문은 쓰지 않는다.
-
-형식: `<type>: <요약>`
-
-- type은 `feat`, `fix`, `docs`, `test`, `refactor`, `perf`, `chore`, `style`, `build`, `ci`, `revert` 중 하나다.
-- 요약은 바뀐 내용을 짧게 설명하는 한 줄이다. 60자 안쪽으로 쓰고, 저장소가 이미 쓰고 있는 언어로 쓴다.
-- 괄호를 쓰지 않는다. `(scope)`나 `(주변 알림 통합, 코스튬 교체)` 같은 보충 설명을 넣지 않는다.
-- 본문, 불릿 목록, 푸터, 트레일러를 넣지 않는다. `-m`은 한 번만 쓰고 heredoc(`-F -`)을 쓰지 않는다.
-- `Co-Authored-By`, `Generated with` 같은 출처 표기 트레일러를 넣지 않는다.
-- 한 줄로 요약할 수 없는 변경이면 메시지를 늘리지 말고 커밋을 나눈다.
-- 예: `feat: 장비·코스튬 장착 알림 통합`, `fix: TPlayerActor 필드 복구`
-
-근거와 세부 내용은 사용자에게 보내는 응답이나 머지 리퀘스트 설명에 적는다. 커밋 메시지에는 적지 않는다.
-
-본문은 사용자가 명시적으로 요청한 경우에만 쓴다.
-
-## 8. 접근 제어자
-
-접근 제어자는 언어 기본값과 같아도 생략하지 않고 적는다.
-
-- C#: 최상위·중첩 타입(class, struct, record, interface, enum, delegate)과 모든 멤버(필드, 상수, 프로퍼티, 인덱서, 메서드, 생성자, 이벤트, 연산자)에 `public`, `internal`, `protected`, `private`, `protected internal`, `private protected` 중 하나를 적는다. `class Foo` 가 아니라 `internal class Foo`, `int _count;` 가 아니라 `private int _count;` 로 쓴다. 인터페이스 멤버에도 `public` 을 적는다.
-- TypeScript: 클래스 멤버(필드, 메서드, 생성자, 접근자, 생성자 파라미터 프로퍼티)에 `public`, `protected`, `private` 중 하나를 적는다.
-- 언어가 접근 제어자를 허용하지 않는 곳만 예외다: C# 명시적 인터페이스 구현(`void IFoo.Bar()`), 정적 생성자, 종료자, enum 멤버, 지역 함수, 네임스페이스. Rust처럼 비공개를 나타내는 키워드가 없는 언어는 이 규칙을 적용하지 않는다.
-- 새로 쓰거나 수정하는 선언에 적용한다. 기존 코드의 누락은 §3에 따라 보고만 하고, 일괄 수정은 사용자가 요청할 때만 한다.
-- 작업을 끝내기 전에 자신이 추가·수정한 선언에 접근 제어자가 빠졌는지 확인한다.
-
-### 8.1. 린트로 강제
-
-- C# .NET SDK 프로젝트: `.editorconfig`의 `[*.cs]` 절에 아래 두 줄을 두고, `Directory.Build.props`(없으면 각 `.csproj`)에 `<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>`를 둬서 누락이 빌드 오류가 되게 한다.
-
-  ```ini
-  dotnet_style_require_accessibility_modifiers = always
-  dotnet_diagnostic.IDE0040.severity = error
-  ```
-
-- Unity 프로젝트: Unity 컴파일러는 IDE0040을 검사하지 않는다. 같은 `.editorconfig`를 저장소 루트에 둬서 IDE(Rider, Visual Studio)에 오류로 표시되게 하고, 빌드가 막아 주지 않으므로 완료 전 확인을 직접 한다.
-- TypeScript: ESLint 설정에 `"@typescript-eslint/explicit-member-accessibility": ["error", { "accessibility": "explicit" }]`를 둔다.
-- 이 린트를 `#pragma warning disable IDE0040`, `// eslint-disable`, 심각도 하향, 규칙 삭제로 우회하지 않는다.
-- 린트 설정이 없는 저장소에 새로 들이는 일(`.editorconfig` 추가, ESLint 도입)은 다른 작업 중에 곁다리로 하지 않는다. 없다고 보고하고 사용자가 정하게 한다.
-- 규칙을 켜면 기존 누락이 한꺼번에 오류가 된다. 린트 도입과 기존 코드 일괄 수정은 한 작업으로 묶어, 빌드와 테스트가 통과한 상태로 끝낸다.
-
-## 9. 테스트를 위해 프로덕션 API를 열지 않는다
-
-테스트를 쉽게 하려고 프로덕션 코드의 접근성이나 시그니처를 바꾸지 않는다.
-
-- 테스트를 위해 멤버를 `virtual`, `internal`, `public`으로 승격하지 않는다.
-- 테스트를 위해 `InternalsVisibleTo`를 추가하지 않는다.
-- 기존 메서드에 테스트 전용 파라미터를 추가하지 않는다.
-- 확장 지점이 꼭 필요하면, 이번 작업에서 새로 만든 클래스 안에서 해결한다.
-- 이 제약을 지키면서는 불가능하다면, 먼저 공개된 호출 경로로 같은 동작을 검증할 수 있는지 확인한다. 그래도 검증 범위를 줄여야 한다면 빠지는 검증과 이유를 알리고 사용자가 결정하게 한다.
-
-## 10. 패키지 관리 (Node.js)
-
-### 10.1. 패키지 매니저
-
-패키지 관리는 pnpm으로 한다. `npm`, `yarn`, `bun`은 쓰지 않는다. 10.2가 명시적으로 적용되지 않는 한 신규·기존 프로젝트 모두에 해당한다.
-
-- `pnpm init`, `pnpm add`, `pnpm install`을 쓴다.
-- `package-lock.json`을 만들지 않는다.
-- 스크립트는 `pnpm run`으로 실행한다.
-- `npx` 대신 `pnpm dlx`를 쓴다. `npm run`, `npx`를 쓰지 않는다.
-- CI에서는 `pnpm/action-setup` 후 `pnpm install --frozen-lockfile`을 쓴다. `npm ci`를 쓰지 않는다.
-
-### 10.2. npm 프로젝트를 pnpm으로 전환
-
-다른 작업을 하다가 곁다리로 전환하지 않는다.
-
-저장소가 현재 npm을 쓰고 있으면 그 사실을 보고하고, 전환 비용(락파일 재생성, CI 변경, 전이 의존성 해석 변화 가능성)을 설명한 뒤, 사용자가 결정하게 한다.
-
-사용자가 명시적으로 요청하면 `pnpm import`를 실행하고, `package-lock.json`을 삭제하고, CI를 pnpm으로 갱신한 뒤, 빌드와 테스트를 실행한다. 빌드와 테스트가 통과한 뒤에만 전환 완료로 보고한다.
+- Do not drop, shrink, or postpone work that the request, the design intent, correctness and stability, or verification needs, with a reason such as "not needed now", "unnecessary for the moment", "too much at this stage", "add it later when needed", or "a minimal version first".
+- Do not skip tests, error handling, edge cases, caller updates, or related settings and documents, or push them to follow-up work, on the judgment that "it is not used yet".
+- Do not delete or shrink existing code, settings, interfaces, or features on the mere guess that "it is not used now" or "it is not needed yet".
+- Even when you judge that a requirement or design is too much, or that a simpler alternative exists, do not omit it with a claim about timing. Report the concrete cost, risk, and alternative as section 1 says, and leave the item out only when the user explicitly chooses to shrink or hold it.
+- You may decide the implementation approach yourself under section 1 when scope and verification are kept. If it is unclear whether an item is in or out, do not leave it out on your own. Ask the user first.
+- Simplicity first in section 2 and "do not put off a decision with needless questions" in section 5 are no grounds for dropping or deferring a requested item, a needed implementation, or a needed check, or for skipping the confirmation. Section 2 only forbids adding speculative structure that nobody requested and nothing justifies.

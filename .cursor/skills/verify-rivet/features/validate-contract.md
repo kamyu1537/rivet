@@ -1,11 +1,15 @@
 # Validate contract
 
-`pnpm run validate` fails the tree when removed harness or skill surfaces return, and rejects split `workstyle-*` skills.
+`pnpm run validate` fails the tree when a retired hook, setup, or TASK path returns, when a skill stops being user-invoked, when a skill drops a shared prompt link, or when a Markdown file holds Korean text.
 
 ## Sub-features
 
-- `forbidden-surfaces` rejects the retired host and skill id strings listed in `scripts/validate.mjs` (outside that file itself).
-- `no-split-workstyle` rejects any `workstyle-*` skill directory.
+- `retired-paths` rejects `hooks/`, `hooks.json`, `setup/`, the retired prompt and script files listed in `scripts/validate.mjs`, a `hooks` field in a manifest, and an `omp` field in `package.json`.
+- `fixed-skill-set` rejects any skill directory outside the list in `scripts/validate.mjs`, including a `workstyle-*` skill and a setup skill.
+- `user-invoked` requires `disable-model-invocation: true`, a one-line description, and `agents/openai.yaml` with `allow_implicit_invocation: false` in every skill.
+- `shared-prompts` requires each skill to link exactly its files under `prompts/`.
+- `english-markdown` rejects Hangul in `.md` and `.mdc` files.
+- `forbidden-surfaces` rejects the retired host and skill id strings listed in `scripts/validate.mjs`, outside that file itself.
 
 ## How to get to it (user POV)
 
@@ -15,14 +19,15 @@
 
 Preconditions:
 
-- Repo root checkout. No isolate required.
-- Working tree may be dirty; validate reads files as they are.
+- Repo root checkout.
+- The working tree may be dirty. Validate reads files as they are and skips `node_modules/`, `.serena/`, and `.rivet/`.
 
-- **Clean validate.** Run `pnpm run validate`. Exit 0. Stdout mentions forbidden surfaces are valid.
-- **Forbidden reintroduction (optional break proof).** Temporarily add one retired host id string from `scripts/validate.mjs` into a tracked `.md` outside that file, run validate, expect exit nonzero, then revert the edit.
-- **Proof.** Save validate stdout/stderr under `EVIDENCE/validate-contract/`.
+- **Clean validate.** Run `pnpm run validate`. Exit 0.
+- **Break proofs.** Run `pnpm run test`. `tests/validate.test.mjs` copies the tree, applies one violation to the copy, and requires validate to fail with the matching message. The table in that file lists the violations it covers.
+- **Proof.** Save the stdout and stderr of both commands.
 
 ## Gotchas
 
-- `scripts/validate.mjs` is skipped by the forbidden scan so its own patterns do not self-fail.
-- All workstyle rules stay in `prompts/workstyle.md`, not as `workstyle-*` skills.
+- `scripts/validate.mjs` is skipped by the forbidden scan so that its own patterns do not fail it. A test file cannot contain a forbidden string, so no break proof covers that scan.
+- Adding a skill means adding it to the list in `scripts/validate.mjs`.
+- Validate checks that a linked file exists. It does not check a `#fragment`, and it cannot check that a skill body tells the agent not to invoke another skill. The host recipe covers that.

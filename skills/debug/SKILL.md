@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Debug mode. Find the cause of a bug from reproduction output. Hypothesize, instrument, wait for the user to reproduce, then fix, verify, and remove the instrumentation. Use only when the user explicitly invokes debug mode.
+description: Debug mode. Find the cause of a bug from reproduction output. Hypothesize, instrument, wait for the user to reproduce, then fix, verify, and remove the instrumentation.
 disable-model-invocation: true
 ---
 

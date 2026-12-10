@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plan mode. Research and post an implementation plan in chat, and change nothing until the user approves it with the token plan-build. Use only when the user explicitly invokes plan mode.
+description: Plan mode. Research and post an implementation plan in chat, and change nothing until the user approves it with the token plan-build.
 disable-model-invocation: true
 ---
 
@@ -13,9 +13,8 @@ Allowed:
 - Read, search, and list files.
 - Run shell commands that only read, such as `git status`, `git diff`, `git log`, `ls`, and `rg`.
 - Make MCP and web calls that only read.
-- Run Rivet TASK tracking commands when TASK is enabled.
 
-The Rivet workstyle rules still apply. This list permits nothing that those rules forbid.
+The working rules still apply when they are loaded in this conversation. This list permits nothing that those rules forbid.
 
 Not allowed:
 

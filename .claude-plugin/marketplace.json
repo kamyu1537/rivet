@@ -1,12 +1,12 @@
 {
   "name": "rivet",
-  "description": "개인 작업 규칙과 선택적 TASK 추적",
+  "description": "User-invoked workstyle, checklist, and code audit skills",
   "owner": { "name": "kamyu1537" },
   "plugins": [
     {
       "name": "rivet",
       "source": "./",
-      "description": "개인 작업 규칙과 선택적 TASK 추적"
+      "description": "User-invoked workstyle, checklist, and code audit skills"
     }
   ]
 }

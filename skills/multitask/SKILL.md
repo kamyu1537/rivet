@@ -1,6 +1,6 @@
 ---
 name: multitask
-description: Multitask mode. Split a request into independent tasks, run them in parallel when the host has subagents, and join the results. Use only when the user explicitly invokes multitask mode.
+description: Multitask mode. Split a request into independent tasks, run them in parallel when the host has subagents, and join the results.
 disable-model-invocation: true
 ---
 

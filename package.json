@@ -5,6 +5,5 @@
   "type": "module",
   "packageManager": "pnpm@12.5.1",
   "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test", "validate": "node scripts/validate.mjs" },
-  "omp": { "extensions": ["./hooks/omp-session-start.mjs"] }
+  "scripts": { "test": "node --test", "validate": "node scripts/validate.mjs" }
 }
