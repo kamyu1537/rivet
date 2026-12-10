@@ -1,18 +1,29 @@
 # Rivet
 
-## 사용과 기여
+## Use and contributions
 
-제가 개인적으로 쓰려고 만든 에이전트 플러그인입니다. 취향에 맞으면 설치해서 사용하세요. 개선 제안은 이슈나 PR로 자유롭게 보내 주세요.
+I built this agent plugin for my own use. Install it if it suits you. Send suggestions as issues or PRs.
 
-## 기능
+## Skills
 
-- [workstyle](skills/workstyle/SKILL.md) 스킬이 [공통 작업 규칙](prompts/workstyle.md)을 읽습니다.
+Every skill is user-invoked. Rivet adds nothing to a session until you type a skill name. A host that namespaces plugin skills uses `/rivet:<name>`.
 
-## 설치
+| Skill | What it does |
+| --- | --- |
+| `/workstyle` | Loads the [working rules](prompts/workstyle.md) and recommends the skill to run next. |
+| `/checklist` | Keeps a checklist for the current work in `.rivet/checklist-<slug>.md`. |
+| `/comment-audit` | Audits changes against the [comment rules](prompts/audit-comments.md). |
+| `/layout-audit` | Audits changes against the [layout rules](prompts/audit-layout.md). |
+| `/access-audit` | Audits changes against the [access modifier rules](prompts/audit-access.md). |
+| `/code-audit` | Runs all three audits and merges the report. |
 
-Claude Code, Codex, Cursor, OMP, Antigravity를 지원합니다.
+An audit reads the current working-tree changes unless you name another scope. It reports in chat and writes `.rivet/audit-<slug>.md` only when you ask. Rivet creates files under `.rivet/` and does not overwrite one. The [local file rules](prompts/local-files.md) set the names.
 
-설치 후에는 새 세션을 시작하세요.
+If a host has no skill command, ask the agent to read the skill file and follow it.
+
+## Installation
+
+Rivet supports Claude Code, Codex, Cursor, OMP, and Antigravity. Start a new session after you install.
 
 ### Claude Code
 
@@ -22,9 +33,11 @@ claude plugin install rivet@rivet
 claude plugin list
 ```
 
+See the [Claude Code marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces).
+
 ### Codex
 
-원격 마켓플레이스에서 설치합니다.
+Install from the remote marketplace.
 
 ```sh
 codex plugin marketplace add kamyu1537/rivet
@@ -32,11 +45,13 @@ codex plugin add rivet@rivet
 codex plugin list --marketplace rivet
 ```
 
+See the [Codex plugin packaging documentation](https://developers.openai.com/plugins/build/plugins).
+
 ### Cursor
 
-로컬 플러그인 폴더에 저장소를 clone하거나 내용을 복사합니다. 같은 경로가 있으면 내용과 변경 상태를 확인하고 덮어쓰지 않습니다. 외부 경로를 가리키는 심볼릭 링크는 쓰지 않습니다.
+Clone the repository into the local plugin folder, or copy its contents there. If the path already exists, check its contents and change state, and do not overwrite it. Do not use a symbolic link that points outside the folder.
 
-macOS와 Linux:
+macOS and Linux:
 
 ```sh
 git clone https://github.com/kamyu1537/rivet.git ~/.cursor/plugins/local/rivet
@@ -48,20 +63,22 @@ Windows PowerShell:
 git clone https://github.com/kamyu1537/rivet.git "$env:USERPROFILE/.cursor/plugins/local/rivet"
 ```
 
-Cursor에서 창을 다시 불러온 뒤 Customize에서 플러그인과 스킬을 확인합니다. GitHub 마켓플레이스로 설치한 경우에는 Update/Reinstall이 예전 커밋에 고정될 수 있으니, 위 로컬 폴더 설치를 쓴다. [공식 로컬 설치 문서](https://cursor.com/docs/plugins#test-plugins-locally)
+Reload the Cursor window, then check the plugin and its skills in Customize. An install from the GitHub marketplace can stay pinned to an old commit after Update or Reinstall, so use the local folder install above. See the [Cursor local install documentation](https://cursor.com/docs/plugins#test-plugins-locally).
 
 ### Antigravity
 
-Antigravity CLI(`agy`)로 저장소에서 설치합니다.
+Install from the repository with the Antigravity CLI (`agy`).
 
 ```sh
 agy plugin install https://github.com/kamyu1537/rivet
 agy plugin list
 ```
 
+See the [Antigravity plugin documentation](https://antigravity.google/docs/build-plugins/).
+
 ### OMP
 
-Oh-My-Pi의 `omp` 명령을 사용합니다.
+Use the `omp` command of Oh-My-Pi.
 
 ```sh
 omp plugin marketplace add kamyu1537/rivet
@@ -69,9 +86,11 @@ omp plugin install --scope user rivet@rivet
 omp plugin list --json
 ```
 
-## 개발과 검증
+Quit OMP completely and start it again after an install or update. See the [OMP marketplace documentation](https://omp.sh/docs/marketplace).
 
-저장소에서 아래를 실행합니다.
+## Development and verification
+
+Run these commands in the repository.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -79,17 +98,21 @@ pnpm run validate
 pnpm run test
 ```
 
-## 업데이트
+The automated checks cover the manifests, the skill metadata, local links, and the absence of hooks, setup files, and TASK files. They do not prove that a host keeps a skill user-invoked. Check that in a real session of each host.
 
-Claude Code, Codex, OMP는 각 마켓플레이스 업데이트 명령을 사용합니다. Antigravity는 같은 `agy plugin install` 명령으로 다시 설치합니다. Cursor는 `~/.cursor/plugins/local/rivet`에서 `git pull`한 뒤 창을 다시 불러옵니다. 공통 규칙은 다음 세션부터 적용됩니다.
+## Updating
 
-### Codex 업데이트
+Claude Code, Codex, and OMP use the update command of their marketplace. Antigravity installs again with the same `agy plugin install` command. For Cursor, run `git pull` in `~/.cursor/plugins/local/rivet` and reload the window.
 
-Codex는 원격 마켓플레이스를 갱신한 뒤 플러그인을 설치합니다.
+Rivet no longer runs session hooks, and it no longer has the setup skills or TASK tracking. It does not read a `rivet-tasks` block in `CLAUDE.md` or `AGENTS.md`, or the records under `~/.config/rivet/tasks/`. Rivet does not delete them. Remove them yourself if you do not want them.
+
+### Updating Codex
+
+Upgrade the remote marketplace, then install the plugin.
 
 ```sh
 codex plugin marketplace upgrade rivet
 codex plugin add rivet@rivet
 ```
 
-1.3.1에서 로컬 전용 패키지로 설치했다면 `codex plugin marketplace remove rivet`으로 기존 등록을 해제합니다. 그다음 [Codex 설치](#codex) 명령을 실행합니다. 1.3.2부터는 Codex용 패키지를 따로 만들지 않습니다.
+If you installed 1.3.1 as a local-only package, remove the old registration with `codex plugin marketplace remove rivet`. Then run the [Codex install](#codex) commands. Rivet has not built a separate Codex package since 1.3.2.

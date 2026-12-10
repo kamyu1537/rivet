@@ -1,16 +1,36 @@
 ---
 name: workstyle
-description: 공통 작업 규칙을 읽는다.
+description: Load the day-to-day working rules and see which rivet skill to run next.
+disable-model-invocation: true
 ---
 
-# 작업 규칙 적용
+# Workstyle
 
-## 공통 규칙
+## Rules
 
-[공통 작업 규칙](../../prompts/workstyle.md)을 끝까지 읽고 따른다. 현재 하네스와 프로젝트의 지시 우선순위를 따른다.
+Read the [working rules](../../prompts/workstyle.md) to the end and follow them for the rest of this conversation. Follow the instruction priority of the current host and project.
 
-공통 작업 규칙은 모두 위 파일 하나에 둔다. `workstyle-*` 스킬로 나누지 않는다.
+Read each of these files only when its situation comes up:
 
-## 읽기 실패
+- Before you write a commit message, read [commit messages](../../prompts/commits.md).
+- Before you add, remove, or run a Node.js package, read [package management](../../prompts/packages.md).
 
-규칙 파일의 읽기 결과가 잘리면 나머지도 읽는다. 읽지 못한 규칙 파일이 있으면 그 규칙을 적용할 수 없다고 사용자에게 알리고, 읽은 것처럼 계속하지 않는다.
+The working rules do not include the comment, layout, and access modifier rules. The audit skills check those.
+
+## Next skill
+
+Every rivet skill is user-invoked. Recommend the skill that fits and tell the user what to type. Do not invoke another rivet skill yourself.
+
+| Situation | Recommend |
+| --- | --- |
+| The work has several steps to track | `/checklist` |
+| Changes may hold meta narration or needless comments | `/comment-audit` |
+| Changes may hold cramped or hard-to-read layout | `/layout-audit` |
+| Changes add or modify C# or TypeScript declarations | `/access-audit` |
+| Code changes are ready for all three audits | `/code-audit` |
+
+A host that namespaces plugin skills uses `/rivet:<name>`.
+
+## Read failures
+
+If a read of a rule file comes back truncated, read the rest. If you cannot read a rule file, tell the user that its rules cannot be applied. Do not continue as if you had read it.

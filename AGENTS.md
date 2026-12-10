@@ -1,9 +1,16 @@
-# 작업 지침
+# Working instructions
 
-## 저장소 변경
+## Installation requests
 
-- 코드 수정이나 감사 요청만 받았을 때 사용자 환경에 플러그인을 설치하지 않는다.
-- 공통 규칙은 prompts에서 관리한다.
-- 패키지 관리는 pnpm을 사용한다. 변경 후 `pnpm run validate`와 `pnpm run test`를 실행한다.
-- 작업은 `main`에서 한다. 사용자가 브랜치를 요청하기 전에는 기능 브랜치를 만들지 않는다. 사용자가 PR을 요청하기 전에는 PR을 만들지 않는다.
-- 저장소 공개 전환, 특정 모델 강제, 다른 플러그인 자동 제거를 추가하지 않는다.
+- When the user asks to install this plugin, follow the [README installation section](README.md#installation).
+- Do not request or run the installation of another plugin.
+
+## Repository changes
+
+- Do not install the plugin into the user's environment when the request is only a code change or an audit.
+- Keep shared rules in `prompts/`. A skill links to them and does not copy their text. Do not copy workstyle text into `CLAUDE.md` or `AGENTS.md`.
+- Every skill under `skills/` is user-invoked. A skill does not invoke another rivet skill. Skills that share rules link the same file under `prompts/`.
+- Write every Markdown file in English.
+- Use pnpm for package management. Run `pnpm run validate` and `pnpm run test` after a change.
+- Work on `main`. Do not create a feature branch before the user asks for one. Do not open a PR before the user asks for one.
+- Do not add a switch that makes the repository public, a forced model, or automatic removal of other plugins.
