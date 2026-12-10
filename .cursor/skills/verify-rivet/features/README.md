@@ -11,4 +11,5 @@
 
 ## Features
 
-- [Validate contract](./validate-contract.md) covers the validator's retired-surface scan and the split workstyle skill check.
+- [Validate contract](./validate-contract.md) covers retired paths, the fixed skill set, user-invoked metadata, shared prompt links, and English Markdown.
+- [User-invoked skills](./user-invoked-skills.md) covers explicit-only invocation, checklist creation and collisions, and the audit default scope in a real host session.
