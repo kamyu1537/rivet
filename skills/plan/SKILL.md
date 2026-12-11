@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plan mode. Research and post an implementation plan in chat, and change nothing until the user approves it with the token plan-build.
+description: Plan mode. Research and post an implementation plan in chat, and change nothing until the user clearly approves it.
 disable-model-invocation: true
 ---
 
@@ -28,17 +28,25 @@ Not allowed:
 1. Research the code that the request touches.
 2. Ask only the questions whose answers change the plan.
 3. Post the plan in chat: the goal, the ordered steps, the files each step touches, how you will verify each step, and the open risks.
-4. End the message with this line: `Reply with plan-build to implement this plan.`
+4. End the message by asking the user to approve the plan or to ask for changes.
 5. When the user asks for changes, revise the plan in chat and repeat step 4.
 
 ## Approval
 
-The user approves a plan with the standalone token `plan-build` in a message, in any letter case. A longer word that contains the token, such as `plan-builder`, is not the token.
+The user approves a plan with a message that clearly tells you to implement it, in any language and any wording, such as "go ahead" or "implement it".
 
-- Without the token, do not implement. Remind the user of the token.
-- With the token, implement the latest plan that you posted in chat, then verify it. If you have not posted a plan yet, post the plan first and wait for the token again.
+These messages do not approve a plan:
 
-Each token approves one plan. After you implement a plan, the next request needs a new plan and a new token.
+- Praise or agreement that does not tell you to implement, such as "looks good".
+- A question about the plan.
+- A message that approves the plan and also asks for a change. Revise the plan and ask again.
+
+Act on the message:
+
+- Without approval, do not implement. When it is unclear whether a message approves the plan, ask whether to implement it.
+- With approval, implement the latest plan that you posted in chat, then verify it. If you have not posted a plan yet, post the plan first and wait for approval.
+
+Each approval covers one plan. After you implement a plan, the next request needs a new plan and a new approval.
 
 ## Duration
 

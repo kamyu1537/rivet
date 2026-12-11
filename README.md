@@ -17,7 +17,7 @@ Every skill is user-invoked. Rivet adds nothing to a session until you invoke a 
 | `access-audit` | Audits changes against the [access modifier rules](prompts/audit-access.md). |
 | `code-audit` | Runs all three audits and merges the report. |
 | `ask` | Answers questions about the codebase without changing files or state. |
-| `plan` | Posts an implementation plan in chat and changes nothing until you approve it with `plan-build`. |
+| `plan` | Posts an implementation plan in chat and changes nothing until you clearly approve it. |
 | `debug` | Finds the cause of a bug from reproduction output before it writes the fix. |
 | `multitask` | Splits a request into independent tasks and runs them in parallel when the host has subagents. |
 
