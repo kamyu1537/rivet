@@ -46,6 +46,8 @@ const userInvokedSkill = (name) =>
 const rejected = [
   ["a skill that the model can invoke", /user-invoked/, edit("skills/checklist/SKILL.md", (text) => text.replace(/^disable-model-invocation: true\r?\n/m, ""))],
   ["a skill that Codex can invoke implicitly", /allow_implicit_invocation/, edit("skills/checklist/agents/openai.yaml", (text) => text.replace("false", "true"))],
+  ["an open skill made user-invoked", /model-invocable/, edit("skills/code-audit/SKILL.md", (text) => text.replace(/^(description: .+)$/m, "$1\ndisable-model-invocation: true"))],
+  ["an open skill that Codex cannot invoke implicitly", /allow_implicit_invocation/, edit("skills/workstyle/agents/openai.yaml", (text) => text.replace("true", "false"))],
   ["a skill description that spans lines", /one-line description/, edit("skills/workstyle/SKILL.md", (text) => text.replace(/^description: .+$/m, "description: >-\n  Load the working rules.\n  Then pick a skill."))],
   ["a skill description that continues on the next line", /one-line description/, edit("skills/workstyle/SKILL.md", (text) => text.replace(/^description: .+$/m, "description: Load the working rules\n  and pick a skill."))],
   ["Korean text in a Markdown file", /English/, edit("prompts/workstyle.md", (text) => `${text}\n${hangul}\n`)],

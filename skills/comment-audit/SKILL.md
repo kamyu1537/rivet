@@ -1,7 +1,6 @@
 ---
 name: comment-audit
-description: Audit changes for meta narration and needless comments.
-disable-model-invocation: true
+description: Audit changes for meta narration and needless comments. Use when the user asks to check comments in changes.
 ---
 
 # Comment audit

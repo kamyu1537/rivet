@@ -6,7 +6,7 @@ I built this agent plugin for my own use. Install it if it suits you. Send sugge
 
 ## Skills
 
-Every skill is user-invoked. Rivet adds nothing to a session until you invoke a skill. Use the form that your host uses to invoke a skill: `/checklist`, `/rivet:checklist` in Claude Code, or `$checklist` in Codex.
+The mode skills (`ask`, `plan`, `debug`, `multitask`) and `checklist` run only when you invoke them. The agent may also load the audit skills and `workstyle` when your request matches their description. Use the form that your host uses to invoke a skill: `/checklist`, `/rivet:checklist` in Claude Code, or `$checklist` in Codex.
 
 | Skill | What it does |
 | --- | --- |
@@ -111,7 +111,7 @@ pnpm run validate
 pnpm run test
 ```
 
-The automated checks cover the manifests, the skill metadata, local links, and the absence of hooks, setup files, and TASK files. They do not prove that a host keeps a skill user-invoked. Check that in a real session of each host.
+The automated checks cover the manifests, the skill metadata, local links, and the absence of hooks, setup files, and TASK files. They do not prove that a host follows each skill's invocation policy. Check that in a real session of each host.
 
 ## Updating
 

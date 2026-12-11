@@ -1,7 +1,6 @@
 ---
 name: access-audit
-description: Audit changes for missing access modifiers and production API opened for tests.
-disable-model-invocation: true
+description: Audit changes for missing access modifiers and production API opened for tests. Use when the user asks to check access modifiers or test-only API in changes.
 ---
 
 # Access audit

@@ -1,7 +1,6 @@
 ---
 name: code-audit
-description: Run the comment, layout, and access audits on changes and merge the report.
-disable-model-invocation: true
+description: Run the comment, layout, and access audits on changes and merge the report. Use when the user asks to audit or review changes before a commit.
 ---
 
 # Code audit

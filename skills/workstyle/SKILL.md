@@ -1,7 +1,6 @@
 ---
 name: workstyle
-description: Load the day-to-day working rules and see which rivet skill to run next.
-disable-model-invocation: true
+description: Load the day-to-day working rules and see which rivet skill to run next. Use when starting coding work in a repository that uses rivet, or when the user asks how to work here.
 ---
 
 # Workstyle
@@ -19,7 +18,7 @@ The working rules do not include the comment, layout, and access modifier rules.
 
 ## Next skill
 
-Every rivet skill is user-invoked. Recommend the skill that fits, and give its name in the form that the current host uses to invoke a skill. Do not invoke another rivet skill yourself.
+Recommend the skill that fits, and give its name in the form that the current host uses to invoke a skill. Do not invoke another rivet skill yourself.
 
 | Situation | Recommend |
 | --- | --- |

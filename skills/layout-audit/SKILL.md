@@ -1,7 +1,6 @@
 ---
 name: layout-audit
-description: Audit changes for cramped or hard-to-read code layout.
-disable-model-invocation: true
+description: Audit changes for cramped or hard-to-read code layout. Use when the user asks to check code layout or readability in changes.
 ---
 
 # Layout audit

@@ -40,15 +40,17 @@ const promptsBySkill = {
   plan: [],
   workstyle: ["commits.md", "packages.md", "workstyle.md"],
 };
-const skillNames = readdirSync(join(root, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+const modelInvocable = new Set(["access-audit", "code-audit", "comment-audit", "layout-audit", "workstyle"]);
+const skillNames =readdirSync(join(root, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
 assert.deepEqual(skillNames, Object.keys(promptsBySkill).sort(), "skills/: the skill set is fixed, and workstyle rules are not split into workstyle-* skills");
 for (const [name, prompts] of Object.entries(promptsBySkill)) {
   const content = readFileSync(join(root, "skills", name, "SKILL.md"), "utf8");
   const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
-  assert.match(frontmatter, /^disable-model-invocation: true$/m, `skills/${name}: must be user-invoked`);
+  const open = modelInvocable.has(name);
+  assert.equal(/^disable-model-invocation: true$/m.test(frontmatter), !open, open ? `skills/${name}: must be model-invocable` : `skills/${name}: must be user-invoked`);
   assert.ok(/^description: [^>|\s].*$/m.test(frontmatter) && !/^[ \t]/m.test(frontmatter), `skills/${name}: needs a one-line description`);
   const policy = readFileSync(join(root, "skills", name, "agents/openai.yaml"), "utf8");
-  assert.match(policy, /^policy:\r?\n  allow_implicit_invocation: false$/m, `skills/${name}: agents/openai.yaml must set allow_implicit_invocation to false`);
+  assert.match(policy, new RegExp(`^policy:\\r?\\n  allow_implicit_invocation: ${open}$`, "m"), `skills/${name}: agents/openai.yaml must set allow_implicit_invocation to ${open}`);
   const linked = [...new Set([...content.matchAll(/\]\(\.\.\/\.\.\/prompts\/([^)#]+)/g)].map((match) => match[1]))].sort();
   assert.deepEqual(linked, prompts, `skills/${name}: shared prompt links`);
 }
@@ -112,4 +114,4 @@ function checkForbidden(directory) {
 }
 checkForbidden(root);
 
-process.stdout.write("Manifests, user-invoked skills, shared prompt links, local links, English Markdown, and retired surfaces are valid.\n");
+process.stdout.write("Manifests, skill invocation policies, shared prompt links, local links, English Markdown, and retired surfaces are valid.\n");
