@@ -6,7 +6,7 @@ I built this agent plugin for my own use. Install it if it suits you. Send sugge
 
 ## Skills
 
-The mode skills (`ask`, `plan`, `debug`, `multitask`) and `checklist` run only when you invoke them. The agent may also load the audit skills and `workstyle` when your request matches their description. Use the form that your host uses to invoke a skill: `/checklist`, `/rivet:checklist` in Claude Code, or `$checklist` in Codex.
+The mode skills (`ask`, `plan`, `debug`, `docs`, `multitask`) and `checklist` run only when you invoke them. The agent may also load the audit skills and `workstyle` when your request matches their description. Use the form that your host uses to invoke a skill: `/checklist`, `/rivet:checklist` in Claude Code, or `$checklist` in Codex.
 
 | Skill | What it does |
 | --- | --- |
@@ -19,11 +19,12 @@ The mode skills (`ask`, `plan`, `debug`, `multitask`) and `checklist` run only w
 | `ask` | Answers questions about the codebase without changing files or state. |
 | `plan` | Posts an implementation plan in chat and changes nothing until you clearly approve it. |
 | `debug` | Finds the cause of a bug from reproduction output before it writes the fix. |
+| `docs` | Discusses the design and writes documents, such as specs and issues, without changing code. |
 | `multitask` | Splits a request into independent tasks and runs them in parallel when the host has subagents. |
 
 An audit reads the current working-tree changes unless you name another scope. It reports in chat and writes `.rivet/audit-<slug>.md` only when you ask. Rivet creates files under `.rivet/` and does not overwrite one. The [local file rules](prompts/local-files.md) set the names.
 
-`ask`, `plan`, `debug`, and `multitask` are modes. A mode stays on for the rest of the conversation until you say to leave it.
+`ask`, `plan`, `debug`, `docs`, and `multitask` are modes. A mode stays on for the rest of the conversation until you say to leave it.
 
 If a host has no skill command, ask the agent to read the skill file and follow it.
 

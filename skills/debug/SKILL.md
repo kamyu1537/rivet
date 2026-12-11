@@ -24,4 +24,4 @@ disable-model-invocation: true
 
 ## Duration
 
-Debug mode stays on for every later message in this conversation. It ends only when the user clearly says to leave it or to switch to ask or plan mode.
+Debug mode stays on for every later message in this conversation. It ends only when the user clearly says to leave it or to switch to ask, plan, or docs mode.

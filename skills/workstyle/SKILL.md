@@ -30,6 +30,7 @@ Recommend the skill that fits, and give its name in the form that the current ho
 | The user wants answers and no changes | `ask` |
 | The work needs a plan that the user approves before any change | `plan` |
 | A bug needs its cause confirmed from a reproduction | `debug` |
+| The user wants documents and no code changes | `docs` |
 | The request splits into independent tasks | `multitask` |
 
 Examples of the form: `/checklist`, `/rivet:checklist` in Claude Code, and `$checklist` in Codex.

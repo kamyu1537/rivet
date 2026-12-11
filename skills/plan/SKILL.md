@@ -50,4 +50,4 @@ Each approval covers one plan. After you implement a plan, the next request need
 
 ## Duration
 
-Plan mode stays on for every later message in this conversation. It ends only when the user clearly says to leave it or to switch to ask or debug mode.
+Plan mode stays on for every later message in this conversation. It ends only when the user clearly says to leave it or to switch to ask, debug, or docs mode.

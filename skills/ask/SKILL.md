@@ -29,4 +29,4 @@ The working rules still apply when they are loaded in this conversation. This li
 
 ## Duration
 
-Ask mode stays on for every later message in this conversation. It ends only when the user clearly says to leave it or to switch to plan or debug mode. A request to edit does not end ask mode.
+Ask mode stays on for every later message in this conversation. It ends only when the user clearly says to leave it or to switch to plan, debug, or docs mode. A request to edit does not end ask mode.

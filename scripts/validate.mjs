@@ -35,6 +35,7 @@ const promptsBySkill = {
   "code-audit": ["audit-access.md", "audit-comments.md", "audit-layout.md", "audit.md"],
   "comment-audit": ["audit-comments.md", "audit.md"],
   debug: [],
+  docs: [],
   "layout-audit": ["audit-layout.md", "audit.md"],
   multitask: [],
   plan: [],
