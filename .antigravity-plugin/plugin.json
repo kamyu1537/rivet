@@ -1,7 +1,7 @@
 {
   "name": "rivet",
   "displayName": "Rivet",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "User-invoked workstyle, checklist, and code audit skills",
   "author": { "name": "kamyu1537" },
   "repository": "https://github.com/kamyu1537/rivet"
