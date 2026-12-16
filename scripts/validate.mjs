@@ -41,7 +41,7 @@ const promptsBySkill = {
   plan: [],
   workstyle: ["commits.md", "packages.md", "workstyle.md"],
 };
-const modelInvocable = new Set(["access-audit", "code-audit", "comment-audit", "layout-audit", "workstyle"]);
+const modelInvocable = new Set(["access-audit", "checklist", "code-audit", "comment-audit", "layout-audit", "workstyle"]);
 const skillNames =readdirSync(join(root, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
 assert.deepEqual(skillNames, Object.keys(promptsBySkill).sort(), "skills/: the skill set is fixed, and workstyle rules are not split into workstyle-* skills");
 for (const [name, prompts] of Object.entries(promptsBySkill)) {

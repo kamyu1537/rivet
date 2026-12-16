@@ -1,7 +1,6 @@
 ---
 name: checklist
-description: Keep a local checklist for the current work under .rivet/.
-disable-model-invocation: true
+description: Keep a local checklist for the current work under .rivet/. Use when the user asks for a checklist or wants to track multi-step work and verification.
 ---
 
 # Checklist
